@@ -384,3 +384,10 @@ def test_maintenance_rule_with_negative_kms_raise_error():
 def test_maintenance_rule_with_kms_and_months_equal_to_zero_raise_error():
     with pytest.raises(ValueError, match="At least kms or months must be greater than zero"):
         MaintenanceRule(kms=0, months=0)
+
+
+def test_update_vehicle_mileage_with_lower_value_raise_error():
+    vehicle = Vehicle("Volkswagen", "Polo", 50_000, REGISTRATION_DATE)
+
+    with pytest.raises(ValueError, match="New mileage must be greater than the vehicle mileage"):
+        vehicle.modify_vehicle_mileage(30_000)

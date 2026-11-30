@@ -85,3 +85,9 @@ class Vehicle:
                 due_maintenance.append(maintenance_type)
 
         return due_maintenance
+
+    def modify_vehicle_mileage(self, new_mileage: int) -> None:
+        if self.mileage_kms > new_mileage:
+            raise ValueError("New mileage must be greater than the vehicle mileage")
+
+        self.mileage_kms = new_mileage

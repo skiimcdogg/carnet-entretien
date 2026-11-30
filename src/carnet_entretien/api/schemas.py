@@ -12,6 +12,10 @@ class MaintenanceSchema(BaseModel):
     mileage_kms: int = Field(ge=0)
 
 
+class VehicleMileageUpdate(BaseModel):
+    mileage_kms: int = Field(ge=0)
+
+
 class VehicleCreate(BaseModel):
     brand: str = Field(min_length=1)
     model: str = Field(min_length=1)

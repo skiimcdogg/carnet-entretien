@@ -99,7 +99,7 @@ def test_add_maintenance_to_vehicle(client):
     vehicle_id = vehicle.json()["id"]
 
     maintenance_response = client.post(
-        f"vehicles/{vehicle_id}/maintenances",
+        f"/vehicles/{vehicle_id}/maintenances",
         json={"maintenance_type": "annual_service", "maintenance_date": "2022-07-12", "mileage_kms": 38000},
     )
 
@@ -124,7 +124,7 @@ def test_maintenance_with_greater_kms_than_vehicle_returns_422(client):
     vehicle_id = vehicle.json()["id"]
 
     maintenance_response = client.post(
-        f"vehicles/{vehicle_id}/maintenances",
+        f"/vehicles/{vehicle_id}/maintenances",
         json={"maintenance_type": "annual_service", "maintenance_date": "2022-07-12", "mileage_kms": 44000},
     )
 
@@ -140,8 +140,26 @@ def test_maintenance_with_wrong_type_returns_422(client):
     vehicle_id = vehicle.json()["id"]
 
     maintenance_response = client.post(
-        f"vehicles/{vehicle_id}/maintenances",
-        json={"maintenance_type": "bodywork", "maintenance_date": "2022-07-12", "mileage_kms": 44000},
+        f"/vehicles/{vehicle_id}/maintenances",
+        json={"maintenance_type": "bodywork", "maintenance_date": "2022-07-12", "mileage_kms": 38000},
     )
 
     assert maintenance_response.status_code == 422
+
+
+def test_modify_vehicle_mileage(client):
+    vehicle = client.post(
+        "/vehicles",
+        json={"brand": "Dacia", "model": "Sandero", "mileage_kms": 39000, "first_registration_date": "2019-07-12"},
+    )
+    vehicle_id = vehicle.json()["id"]
+
+    mileage_modification_response = client.patch(
+        f"/vehicles/{vehicle_id}/mileage",
+        json={"mileage_kms": 44000},
+    )
+
+    vehicle_modified = mileage_modification_response.json()
+
+    assert mileage_modification_response.status_code == 200
+    assert vehicle_modified["mileage_kms"] == 44000
