@@ -4,12 +4,15 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from carnet_entretien.api.dependencies import get_vehicle_repository
+from carnet_entretien.api.dependencies import get_todays_date, get_vehicle_repository
 from carnet_entretien.api.schemas import MaintenanceSchema, VehicleCreate, VehicleMileageUpdate, VehicleResponse
+from carnet_entretien.enums import MaintenanceType
 from carnet_entretien.models import Maintenance, Vehicle
+from carnet_entretien.plans import DEFAULT_MAINTENANCE_PLAN
 from carnet_entretien.repositories.vehicle_repository import VehicleRepository
 
 RepositoryDep = Annotated[VehicleRepository, Depends(get_vehicle_repository)]
+TodayDep = Annotated[date, Depends(get_todays_date)]
 
 
 def to_response(vehicle_id: UUID, vehicle: Vehicle) -> VehicleResponse:
@@ -91,3 +94,25 @@ async def modify_vehicle_mileage(
 
     repository.save(vehicle_id, vehicle)
     return to_response(vehicle_id, vehicle)
+
+
+@router.get("/{vehicle_id}/due-maintenances")
+async def get_vehicle_due_maintenances(
+    vehicle_id: UUID, today: TodayDep, repository: RepositoryDep
+) -> list[MaintenanceType]:
+    vehicle = repository.get(vehicle_id)
+
+    if vehicle is None:
+        raise HTTPException(status_code=404, detail="vehicle not found")
+
+    maintenances_due = vehicle.find_maintenance_to_do(DEFAULT_MAINTENANCE_PLAN, today)
+
+    return maintenances_due
+
+
+@router.delete("/{vehicle_id}", status_code=204)
+async def delete_vehicle(vehicle_id: UUID, repository: RepositoryDep) -> None:
+    vehicle = repository.delete(vehicle_id)
+
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="vehicle not found")

@@ -26,6 +26,15 @@ class SqlVehicleRepository:
             rows = session.scalars(select(VehicleRow)).all()
             return [(row.id, _to_domain(row)) for row in rows]
 
+    def delete(self, vehicle_id: UUID) -> bool:
+        with self._session_factory() as session:
+            vehicle = session.get(VehicleRow, vehicle_id)
+            if vehicle is None:
+                return False
+            session.delete(vehicle)
+            session.commit()
+            return True
+
 
 def _to_row(vehicle_id: UUID, vehicle: Vehicle) -> VehicleRow:
     return VehicleRow(

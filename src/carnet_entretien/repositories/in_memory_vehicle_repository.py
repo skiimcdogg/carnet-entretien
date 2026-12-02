@@ -15,3 +15,6 @@ class InMemoryVehicleRepository:
 
     def list_all(self) -> list[tuple[UUID, Vehicle]]:
         return list(self._vehicles.items())
+
+    def delete(self, vehicle_id: UUID) -> None:
+        self._vehicles.pop(vehicle_id)

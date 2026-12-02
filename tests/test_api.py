@@ -163,3 +163,59 @@ def test_modify_vehicle_mileage(client):
 
     assert mileage_modification_response.status_code == 200
     assert vehicle_modified["mileage_kms"] == 44000
+
+
+def test_get_vehicle_due_maintenances_is_empty(client):
+    vehicle = client.post(
+        "/vehicles",
+        json={
+            "brand": "Dacia",
+            "model": "Sandero",
+            "mileage_kms": 5000,
+            "first_registration_date": "2026-01-01",
+        },
+    )
+    vehicle_id = vehicle.json()["id"]
+
+    due_maintenances_response = client.get(f"/vehicles/{vehicle_id}/due-maintenances")
+
+    assert due_maintenances_response.status_code == 200
+    assert due_maintenances_response.json() == []
+
+
+def test_get_vehicle_due_maintenances_is_not_empty(client):
+    vehicle = client.post(
+        "/vehicles",
+        json={
+            "brand": "Dacia",
+            "model": "Sandero",
+            "mileage_kms": 5000,
+            "first_registration_date": "2025-01-01",
+        },
+    )
+    vehicle_id = vehicle.json()["id"]
+
+    due_maintenances_response = client.get(f"/vehicles/{vehicle_id}/due-maintenances")
+
+    assert due_maintenances_response.status_code == 200
+    assert due_maintenances_response.json() == ["annual_service"]
+
+
+def test_delete_vehicle(client):
+    vehicle = client.post(
+        "/vehicles",
+        json={
+            "brand": "Dacia",
+            "model": "Sandero",
+            "mileage_kms": 5000,
+            "first_registration_date": "2025-01-01",
+        },
+    )
+    vehicle_id = vehicle.json()["id"]
+
+    client.delete(f"/vehicles/{vehicle_id}")
+
+    deleted_vehicle = client.get(f"/vehicles/{vehicle_id}")
+
+    assert vehicle.status_code == 201
+    assert deleted_vehicle.status_code == 404
