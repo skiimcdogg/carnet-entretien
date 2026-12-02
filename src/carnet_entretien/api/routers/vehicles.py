@@ -37,6 +37,10 @@ router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 @router.post("", status_code=201)
 async def create_vehicle(data: VehicleCreate, repository: RepositoryDep) -> VehicleResponse:
     vehicle = Vehicle(**data.model_dump())
+    try:
+        vehicle.check_first_registration_date(vehicle.first_registration_date)
+    except ValueError as err:
+        raise HTTPException(status_code=422, detail=str(err))
     vehicle_id = uuid4()
     repository.save(vehicle_id, vehicle)
     return to_response(vehicle_id, vehicle)
@@ -61,7 +65,7 @@ async def get_all_vehicles(repository: RepositoryDep) -> list[VehicleResponse]:
 
 @router.post("/{vehicle_id}/maintenances", status_code=201)
 async def add_maintenance_to_vehicle(
-    data: MaintenanceSchema, vehicle_id: UUID, repository: RepositoryDep
+    data: MaintenanceSchema, vehicle_id: UUID, today: TodayDep, repository: RepositoryDep
 ) -> VehicleResponse:
     vehicle = repository.get(vehicle_id)
 
@@ -70,7 +74,7 @@ async def add_maintenance_to_vehicle(
     maintenance = Maintenance(**data.model_dump())
 
     try:
-        vehicle.add_maintenance(maintenance, date.today())
+        vehicle.add_maintenance(maintenance, today)
     except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err))
 
@@ -112,7 +116,7 @@ async def get_vehicle_due_maintenances(
 
 @router.delete("/{vehicle_id}", status_code=204)
 async def delete_vehicle(vehicle_id: UUID, repository: RepositoryDep) -> None:
-    vehicle = repository.delete(vehicle_id)
+    deleted = repository.delete(vehicle_id)
 
-    if not vehicle:
+    if not deleted:
         raise HTTPException(status_code=404, detail="vehicle not found")

@@ -56,7 +56,7 @@ def test_list_all_returns_all_vehicles_with_its_id(repository, vehicle):
     assert (second_id, second_vehicle) in vehicle_list
 
 
-def test_vehicle_with_maintenance(repository, vehicle):
+def test_add_maintenances_to_vehicle_with(repository, vehicle):
     vehicle.maintenance_history = [
         Maintenance(MaintenanceType.ANNUAL_SERVICE, date(2022, 6, 1), 38_000),
         Maintenance(MaintenanceType.ANNUAL_SERVICE, date(2021, 6, 1), 26_000),
@@ -76,3 +76,18 @@ def test_vehicle_with_maintenance(repository, vehicle):
             Maintenance(MaintenanceType.ANNUAL_SERVICE, date(2021, 6, 1), 26_000),
         ],
     )
+
+
+def test_delete_vehicle(repository, vehicle):
+    vehicle_id = uuid4()
+    repository.save(vehicle_id, vehicle)
+
+    vehicle_deleted = repository.delete(vehicle_id)
+    get_deleted_vehicle = repository.get(vehicle_id)
+
+    assert vehicle_deleted == True
+    assert get_deleted_vehicle is None
+
+
+def test_delete_wrong_vehicle_id(repository, vehicle):
+    assert repository.delete(uuid4()) == False

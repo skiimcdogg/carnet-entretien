@@ -25,4 +25,10 @@ repos:
         language: system
         pass_filenames: false
         types: [python]
+      - id: mypy tests
+        name: mypy tests
+        entry: uv run mypy src tests
+        language: system
+        pass_filenames: false
+        types: [python]
 

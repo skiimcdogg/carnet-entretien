@@ -18,6 +18,15 @@ def test_create_vehicle_returns_201_and_contains_id(client):
     assert "id" in response.json()
 
 
+def test_create_vehicle_with_registration_date_in_the_futur_returns_error(client):
+    response = client.post(
+        "/vehicles",
+        json={"brand": "Dacia", "model": "Sandero", "mileage_kms": 39000, "first_registration_date": "2026-12-12"},
+    )
+
+    assert response.status_code == 422
+
+
 def test_create_vehicle_without_kms_returns_422(client):
     response = client.post(
         "/vehicles",
@@ -116,6 +125,17 @@ def test_add_maintenance_to_vehicle(client):
     }
 
 
+def test_add_maintenance_unknown_vehicle_returns_error(client):
+    vehicle_id = uuid4()
+
+    maintenance_response = client.post(
+        f"/vehicles/{vehicle_id}/maintenances",
+        json={"maintenance_type": "annual_service", "maintenance_date": "2022-07-12", "mileage_kms": 38000},
+    )
+
+    assert maintenance_response.status_code == 404
+
+
 def test_maintenance_with_greater_kms_than_vehicle_returns_422(client):
     vehicle = client.post(
         "/vehicles",
@@ -165,6 +185,32 @@ def test_modify_vehicle_mileage(client):
     assert vehicle_modified["mileage_kms"] == 44000
 
 
+def test_modify_mileage_on_unknown_vehicle_returns_error(client):
+    vehicle_id = uuid4()
+
+    mileage_modification_response = client.patch(
+        f"/vehicles/{vehicle_id}/mileage",
+        json={"mileage_kms": 44000},
+    )
+
+    assert mileage_modification_response.status_code == 404
+
+
+def test_modify_mileage_with_lower_value_returns_error(client):
+    vehicle = client.post(
+        "/vehicles",
+        json={"brand": "Dacia", "model": "Sandero", "mileage_kms": 39000, "first_registration_date": "2019-07-12"},
+    )
+    vehicle_id = vehicle.json()["id"]
+
+    mileage_modification_response = client.patch(
+        f"/vehicles/{vehicle_id}/mileage",
+        json={"mileage_kms": 30000},
+    )
+
+    assert mileage_modification_response.status_code == 422
+
+
 def test_get_vehicle_due_maintenances_is_empty(client):
     vehicle = client.post(
         "/vehicles",
@@ -201,6 +247,14 @@ def test_get_vehicle_due_maintenances_is_not_empty(client):
     assert due_maintenances_response.json() == ["annual_service"]
 
 
+def test_get_unknown_vehicle_due_maintenances_returns_error(client):
+    vehicle_id = uuid4()
+
+    due_maintenances_response = client.get(f"/vehicles/{vehicle_id}/due-maintenances")
+
+    assert due_maintenances_response.status_code == 404
+
+
 def test_delete_vehicle(client):
     vehicle = client.post(
         "/vehicles",
@@ -218,4 +272,12 @@ def test_delete_vehicle(client):
     deleted_vehicle = client.get(f"/vehicles/{vehicle_id}")
 
     assert vehicle.status_code == 201
+    assert deleted_vehicle.status_code == 404
+
+
+def test_delete_wrong_id_vehicle(client):
+    vehicle_id = uuid4()
+
+    deleted_vehicle = client.delete(f"/vehicles/{vehicle_id}")
+
     assert deleted_vehicle.status_code == 404
