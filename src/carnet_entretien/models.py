@@ -47,8 +47,8 @@ class Vehicle:
         if maintenance.maintenance_date < self.first_registration_date:
             raise ValueError("The maintenance date cannot be before the registration date")
 
-    def check_first_registration_date(self, registration_date: date) -> None:
-        if registration_date > date.today():
+    def check_first_registration_date(self, registration_date: date, today: date) -> None:
+        if registration_date > today:
             raise ValueError("the registration date must NOT be greater than today's date")
 
     def add_maintenance(self, maintenance: Maintenance, today: date) -> None:

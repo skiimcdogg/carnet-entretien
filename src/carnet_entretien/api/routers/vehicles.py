@@ -35,10 +35,10 @@ router = APIRouter(prefix="/vehicles", tags=["vehicles"])
 
 
 @router.post("", status_code=201)
-async def create_vehicle(data: VehicleCreate, repository: RepositoryDep) -> VehicleResponse:
+async def create_vehicle(data: VehicleCreate, today: TodayDep, repository: RepositoryDep) -> VehicleResponse:
     vehicle = Vehicle(**data.model_dump())
     try:
-        vehicle.check_first_registration_date(vehicle.first_registration_date)
+        vehicle.check_first_registration_date(vehicle.first_registration_date, today)
     except ValueError as err:
         raise HTTPException(status_code=422, detail=str(err))
     vehicle_id = uuid4()
